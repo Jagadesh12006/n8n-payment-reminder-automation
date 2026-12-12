@@ -1,0 +1,144 @@
+{
+  "name": "Payment Remainder Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 20,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "272287e0-d84c-449b-a30c-e1a74fb9af4a",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1xvqy6tPxQYQcMIQ8KliK6zrjAVDzMf5xHB9EyXqeUys",
+          "mode": "list",
+          "cachedResultName": "customer_data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xvqy6tPxQYQcMIQ8KliK6zrjAVDzMf5xHB9EyXqeUys/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xvqy6tPxQYQcMIQ8KliK6zrjAVDzMf5xHB9EyXqeUys/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "9a794bde-03d4-4d75-b8a1-3bc849bc0dc8",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        -16
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Z1AaybmN29HQtoZ4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = new Date().toLocaleDateString(\"en-GB\", {\n  day: \"2-digit\",\n  month: \"short\",\n  year: \"numeric\",\n}).replace(/ /g, \"-\");\n\nreturn items.filter(item => {\n  return item.json[\"Due Date\"] === today;\n});"
+      },
+      "id": "47dc30cd-8866-44cf-86fd-c0bad2c0f59f",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Payment remainder",
+        "emailType": "text",
+        "message": "=Hi {{ $json['Customer Name'] }},\nThis is a friendly reminder that your payment is due today {{ $json['Due Date'] }}.  Please make the payment at your earliest convenience to avoid any interruption in service.  If you have already completed the payment, please disregard this email.  \nThank you for your prompt attention.\n\nBest regards, \nJagadesh A",
+        "options": {}
+      },
+      "id": "4f0da9a9-20db-4416-a2cc-275408284558",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        -16
+      ],
+      "webhookId": "ac1ea5fb-63e0-41d5-b494-3733b8bf1070",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QfLyQCjXbDpQc5h0",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f627a6c5-9701-4be8-9c31-310aad8fc6ff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7ef14e5e8b80ae1cbb3ff647997d615c32388062cc1971d48efec8c4740ae095"
+  },
+  "nodeGroups": [],
+  "id": "yJ3Bb692mW8i6KGD",
+  "tags": []
+}
